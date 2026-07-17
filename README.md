@@ -1,6 +1,6 @@
-# Orbit Company Backend Assessment
+# Orbit Company Backend task
 
-A robust, secure, and production-ready RESTful API built with **Laravel 11** and **MySQL** as part of the Orbit Company Backend Assessment.
+A robust, secure, and production-ready RESTful API built with **Laravel 11** and **MySQL** as part of the Orbit Company Backend task.
 
 The project follows modern backend development practices by implementing a clean architecture using the **Repository-Service Pattern**, secure middleware, polymorphic media management, dedicated validation layers, and optimized database performance.
 
@@ -193,4 +193,4 @@ The project follows modern PHP development standards:
 
 ## 📄 License
 
-This project was developed exclusively as part of the **Orbit Company Backend Assessment** and is intended for evaluation purposes.
+This project was developed exclusively as part of the **Orbit Company Backend task** and is intended for evaluation purposes.
