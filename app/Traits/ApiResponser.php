@@ -14,11 +14,27 @@ use Illuminate\Http\JsonResponse;
  */
 trait ApiResponser
 {
+    /**
+     * Return a standardized successful JSON response.
+     *
+     * @param string $message The success message.
+     * @param array $extra Additional data to merge directly into the root level of the payload.
+     * @param int $code The HTTP status code (defaults to 200).
+     * @return JsonResponse
+     */
     protected function success(string $message, array $extra = [], int $code = 200): JsonResponse
     {
         return response()->json(array_merge(['message' => $message], $extra), $code);
     }
 
+    /**
+     * Return a standardized error JSON response.
+     *
+     * @param string $message The error message description.
+     * @param int $code The HTTP status code (defaults to 400).
+     * @param mixed|null $errors Detailed validation or system errors payload.
+     * @return JsonResponse
+     */
     protected function error(string $message, int $code = 400, $errors = null): JsonResponse
     {
         $payload = ['message' => $message];

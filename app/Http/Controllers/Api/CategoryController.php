@@ -14,24 +14,51 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/**
+ * Class CategoryController
+ *
+ * Controller handling API CRUD operations for categories.
+ *
+ * @package App\Http\Controllers\Api
+ */
 class CategoryController extends Controller
 {
     use ApiResponser;
 
+    /**
+     * The business logic service layer for categories.
+     *
+     * @var CategoryService
+     */
     protected CategoryService $categoryService;
 
-    // حقن الخدمة داخل الكنترولر
+    /**
+     * Injecting the CategoryService into the controller.
+     *
+     * @param CategoryService $categoryService
+     */
     public function __construct(CategoryService $categoryService)
     {
         $this->categoryService = $categoryService;
     }
 
+    /**
+     * Retrieve a collection of all categories.
+     *
+     * @return AnonymousResourceCollection
+     */
     public function index(): AnonymousResourceCollection
     {
         $categories = $this->categoryService->getAllCategories();
         return CategoryResource::collection($categories);
     }
 
+    /**
+     * Store a newly created category in storage.
+     *
+     * @param StoreCategoryRequest $request
+     * @return JsonResponse
+     */
     public function store(StoreCategoryRequest $request): JsonResponse
     {
         try {
@@ -43,17 +70,30 @@ class CategoryController extends Controller
                 201
             );
         } catch (Exception $e) {
-            // تقدر تسجل الخطأ هنا في الـ Log لو حابب: Log::error($e->getMessage());
+            // You can log the error here if needed: Log::error($e->getMessage());
             return $this->error('Failed to add category. Please try again.', 500);
         }
     }
 
+    /**
+     * Display the specified category along with its related products.
+     *
+     * @param Category $category
+     * @return CategoryWithProductsResource
+     */
     public function show(Category $category): CategoryWithProductsResource
     {
         $categoryWithProducts = $this->categoryService->getCategoryWithProducts($category);
         return new CategoryWithProductsResource($categoryWithProducts);
     }
 
+    /**
+     * Update the specified category in storage.
+     *
+     * @param UpdateCategoryRequest $request
+     * @param Category $category
+     * @return JsonResponse
+     */
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
     {
         try {
@@ -68,6 +108,12 @@ class CategoryController extends Controller
         }
     }
 
+    /**
+     * Remove the specified category and cascade delete its associated products.
+     *
+     * @param Category $category
+     * @return JsonResponse
+     */
     public function destroy(Category $category): JsonResponse
     {
         try {

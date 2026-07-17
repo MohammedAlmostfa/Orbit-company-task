@@ -13,28 +13,55 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/**
+ * Class ProductController
+ *
+ * Controller handling API CRUD operations for products.
+ *
+ * @package App\Http\Controllers\Api
+ */
 class ProductController extends Controller
 {
     use ApiResponser;
 
+    /**
+     * The business logic service layer for products.
+     *
+     * @var ProductService
+     */
     protected ProductService $productService;
 
-    // حقن الخدمة في الكنترولر
+    /**
+     * Injecting the ProductService into the controller.
+     *
+     * @param ProductService $productService
+     */
     public function __construct(ProductService $productService)
     {
         $this->productService = $productService;
     }
 
+    /**
+     * Retrieve a collection of all products.
+     *
+     * @return AnonymousResourceCollection
+     */
     public function index(): AnonymousResourceCollection
     {
         $products = $this->productService->getAllProducts();
         return ProductResource::collection($products);
     }
 
+    /**
+     * Store a newly created product in storage.
+     *
+     * @param StoreProductRequest $request
+     * @return JsonResponse
+     */
     public function store(StoreProductRequest $request): JsonResponse
     {
         try {
-            // فصل ملف الصورة عن باقي الداتا المُتحقق منها
+            // Separate the image file from the rest of the validated data
             $productData = $request->safe()->except('image');
             $imageFile = $request->file('image');
 
@@ -46,20 +73,34 @@ class ProductController extends Controller
                 201
             );
         } catch (Exception $e) {
-            // تقدر تعمل هنا Log::error($e->getMessage()); لو محتاج تتابع الخطأ بالـ Logs
+            // You can log the error here if needed: Log::error($e->getMessage());
             return $this->error('Failed to add product. Please try again.', 500);
         }
     }
 
+    /**
+     * Display the specified product along with its category details.
+     *
+     * @param Product $product
+     * @return ProductResource
+     */
     public function show(Product $product): ProductResource
     {
         $productWithCategory = $this->productService->getProductWithCategory($product);
         return new ProductResource($productWithCategory);
     }
 
+    /**
+     * Update the specified product in storage.
+     *
+     * @param UpdateProductRequest $request
+     * @param Product $product
+     * @return JsonResponse
+     */
     public function update(UpdateProductRequest $request, Product $product): JsonResponse
     {
         try {
+            // Separate the image file from the rest of the validated data
             $productData = $request->safe()->except('image');
             $imageFile = $request->file('image');
 
@@ -74,6 +115,12 @@ class ProductController extends Controller
         }
     }
 
+    /**
+     * Remove the specified product from storage.
+     *
+     * @param Product $product
+     * @return JsonResponse
+     */
     public function destroy(Product $product): JsonResponse
     {
         try {

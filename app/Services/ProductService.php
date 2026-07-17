@@ -5,17 +5,36 @@ namespace App\Services;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Class ProductService
+ *
+ * Handles the business logic for Product operations.
+ *
+ * @package App\Services
+ */
 class ProductService
 {
+    /**
+     * Retrieve all products with their associated category, ordered by newest first.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
     public function getAllProducts()
     {
         return Product::with('category')->latest()->get();
     }
 
-    public function createProduct(array $data, $imageFile = null)
+    /**
+     * Create a new product record and handle media upload within a transaction.
+     *
+     * @param array $data
+     * @param \Illuminate\Http\UploadedFile|null $imageFile
+     * @return Product
+     */
+    public function createProduct(array $data, $imageFile = null): Product
     {
-        // استخدام الترانزاكشن عشان لو الصورة فيها مشكلة، الكريت يحصل له Rollback
         return DB::transaction(function () use ($data, $imageFile) {
+
             $product = Product::create($data);
 
             if ($imageFile) {
@@ -26,14 +45,29 @@ class ProductService
         });
     }
 
-    public function getProductWithCategory(Product $product)
+    /**
+     * Load the category relationship for a specific product.
+     *
+     * @param Product $product
+     * @return Product
+     */
+    public function getProductWithCategory(Product $product): Product
     {
         return $product->load('category');
     }
 
-    public function updateProduct(Product $product, array $data, $imageFile = null)
+    /**
+     * Update an existing product record and refresh its media file within a transaction.
+     *
+     * @param Product $product
+     * @param array $data
+     * @param \Illuminate\Http\UploadedFile|null $imageFile
+     * @return Product
+     */
+    public function updateProduct(Product $product, array $data, $imageFile = null): Product
     {
         return DB::transaction(function () use ($product, $data, $imageFile) {
+
             $product->update($data);
 
             if ($imageFile) {
@@ -44,12 +78,16 @@ class ProductService
         });
     }
 
-    public function deleteProduct(Product $product)
+    /**
+     * Delete a product record within a database transaction.
+     *
+     * @param Product $product
+     * @return void
+     */
+    public function deleteProduct(Product $product): void
     {
         DB::transaction(function () use ($product) {
             $product->delete();
         });
-
-        return true;
     }
 }

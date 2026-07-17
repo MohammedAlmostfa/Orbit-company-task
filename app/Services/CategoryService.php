@@ -3,39 +3,73 @@
 namespace App\Services;
 
 use App\Models\Category;
-use Exception;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Class CategoryService
+ *
+ * Handles the business logic for Category operations.
+ *
+ * @package App\Services
+ */
 class CategoryService
 {
+    /**
+     * Retrieve all categories ordered by newest first.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
     public function getAllCategories()
     {
         return Category::latest()->get();
     }
 
-    public function createCategory(array $data)
+    /**
+     * Create a new category record.
+     *
+     * @param array $data
+     * @return Category
+     */
+    public function createCategory(array $data): Category
     {
         return Category::create($data);
     }
 
-    public function getCategoryWithProducts(Category $category)
+    /**
+     * Load the products relationship for a specific category.
+     *
+     * @param Category $category
+     * @return Category
+     */
+    public function getCategoryWithProducts(Category $category): Category
     {
-        return $category->with('products');
+        return $category->load('products');
     }
 
-    public function updateCategory(Category $category, array $data)
+    /**
+     * Update an existing category record.
+     *
+     * @param Category $category
+     * @param array $data
+     * @return Category
+     */
+    public function updateCategory(Category $category, array $data): Category
     {
         $category->update($data);
+
         return $category;
     }
 
-    public function deleteCategory(Category $category)
+    /**
+     * Delete a category within a database transaction.
+     *
+     * @param Category $category
+     * @return void
+     */
+    public function deleteCategory(Category $category): void
     {
-        // استخدام Database Transaction هنا أضمن لأن الحذف فيه كاسكيد (Cascade) لمنتجات وميديا
         DB::transaction(function () use ($category) {
             $category->delete();
         });
-
-        return true;
     }
 }

@@ -12,6 +12,8 @@ use Exception;
  *
  * Provides reusable methods to handle media (images, videos, PDFs, etc.)
  * associated with an Eloquent model using a polymorphic relation.
+ *
+ * @package App\Traits
  */
 trait HasCustomMedia
 {
@@ -70,10 +72,12 @@ trait HasCustomMedia
 
         foreach ($collection as $media) {
             try {
+                // Remove the actual file from storage if it exists
                 if (Storage::disk('public')->exists($media->path)) {
                     Storage::disk('public')->delete($media->path);
                     Log::info("Deleted media file", ['path' => $media->path]);
                 }
+                // Delete the database entry
                 $media->delete();
             } catch (Exception $e) {
                 Log::error("Failed to delete media", [
